@@ -233,7 +233,7 @@ final class StatsView: NSView {
         guard let c = NSGraphicsContext.current?.cgContext else { return }
         Renderer.draw(c, bounds: NSRect(x: 0, y: 0, width: 46, height: bounds.height), scene: model.scene(), compact: true)
         let (d, l) = model.detailInfo()
-        StatsRenderer.draw(c, bounds: bounds, account: ClaudeAccount.current(), usage: model.accountUsage(),
+        StatsRenderer.draw(c, bounds: bounds, usage: model.accountUsage(),
                            details: d, limits: l, today: today.totals)
     }
 }
@@ -274,17 +274,10 @@ struct ChipRow {
 }
 
 enum StatsRenderer {
-    static func draw(_ c: CGContext, bounds: CGRect, account a: ClaudeAccount?, usage u: AccountUsage?,
+    static func draw(_ c: CGContext, bounds: CGRect, usage u: AccountUsage?,
                      details d: SessionDetails?, limits l: Limits?, today t: TodayStats.Totals) {
         var row = ChipRow(c, bounds: bounds, x: bounds.minX + 54)
         let w = DetailsRenderer.width
-
-        // Who is logged in: follows you when you log out and in with another account.
-        if let a {
-            row.chip(a.plan.isEmpty ? "ACCOUNT" : "ACCOUNT · \(a.plan.uppercased())", a.name)
-        } else {
-            row.chip("ACCOUNT", "logged out", dim: true)
-        }
 
         // Plan usage: account-wide, so shown even for Claude app sessions.
         if let u {

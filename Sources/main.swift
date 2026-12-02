@@ -325,7 +325,8 @@ final class MascotView: NSView {
     /// Override with `defaults write com.touchbarclaude.app pageWidth -float <pt>`.
     static let fullWidth: CGFloat = {
         if let w = UserDefaults.standard.object(forKey: "pageWidth") as? Double, w >= 300 { return CGFloat(w) }
-        return smallTouchBar ? 455 : 540
+        // Leave room for the hamster (and its gap) at the left of the bar.
+        return (smallTouchBar ? 455 : 540) - (HamsterScene.size.width + 8)
     }()
 
     /// 13-inch MacBook Pros with a Touch Bar (2016-2022).
@@ -372,6 +373,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
     let trayId = NSTouchBarItem.Identifier("com.touchbarclaude.tray")
     let mainId = NSTouchBarItem.Identifier("com.touchbarclaude.main")
     let navId = NSTouchBarItem.Identifier("com.touchbarclaude.nav")
+    let hamsterId = NSTouchBarItem.Identifier("com.touchbarclaude.hamster")
+    let hamsterView = HamsterView()
     var bar: NSTouchBar!
     var trayView: MascotView!
     var fullView: MascotView!
@@ -460,7 +463,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
 
         bar = NSTouchBar()
         bar.delegate = self
-        bar.defaultItemIdentifiers = [mainId, navId]
+        bar.defaultItemIdentifiers = [hamsterId, mainId, navId]
 
         let tray = NSCustomTouchBarItem(identifier: trayId)
         tray.view = trayView
@@ -564,6 +567,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         case .commands: break
         }
         trayView.needsDisplay = true
+        hamsterView.step()
     }
 
     // MARK: Pages
@@ -677,6 +681,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSTouchBarDelegate, NS
         switch id {
         case mainId: item.view = pageHost
         case navId: item.view = nav
+        case hamsterId: item.view = hamsterView
         default: return nil
         }
         return item
